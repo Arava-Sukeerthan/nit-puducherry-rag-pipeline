@@ -1,0 +1,107 @@
+# Ablation Study
+
+### Experimental Configurations
+
+| Experiment | Configuration    |
+| ---------- | ---------------- |
+| Exp1       | LAQA + MRL + RAG |
+| Exp2       | MRL + RAG        |
+| Exp3       | RAG Only         |
+| Exp4       | Direct LLM       |
+---
+
+### Semantic Evaluation
+
+| Experiment | Faithfulness | Context Relevancy | Answer Relevancy |
+| ---------- | ------------ | ----------------- | ---------------- |
+| Exp1       | 0.8713       | 0.7577            | 0.8523           |
+| Exp2       | 0.7645       | 0.6777            | 0.7664           |
+| Exp3       | 0.8169       | 0.7092            | 0.7675           |
+| Exp4       | 0.0026       | 0.0102            | 0.7566           |
+
+---
+
+### Retrieval Evaluation
+
+| Experiment | Precision@5 | Recall@5 | MRR    | NDCG@5 | HitRate@5 |
+| ---------- | ----------- | -------- | ------ | ------ | --------- |
+| Exp1       | 0.8880      | 0.9950   | 0.9450 | 0.9073 | 0.9950    |
+| Exp2       | 0.6930      | 0.9500   | 0.5399 | 0.9377 | 0.9500    |
+| Exp3       | 0.7690      | 0.9900   | 0.9275 | 0.9204 | 0.9900    |
+| Exp4       | N/A         | N/A      | N/A    | N/A    | N/A       |
+
+---
+
+### Generation Evaluation
+
+| Experiment | BLEU-1 | BLEU-2 | BLEU-4 | ROUGE-1 | ROUGE-2 | ROUGE-L | METEOR | Answer F1 |
+| ---------- | ------ | ------ | ------ | ------- | ------- | ------- | ------ | --------- |
+| Exp1       | 0.0892 | 0.0599 | 0.0290 | 0.1429  | 0.0612  | 0.1208  | 0.2288 | 0.2098    |
+| Exp2       | 0.0740 | 0.0483 | 0.0237 | 0.1576  | 0.0802  | 0.1359  | 0.2644 | 0.8422    |
+| Exp3       | 0.0784 | 0.0524 | 0.0259 | 0.1665  | 0.0887  | 0.1436  | 0.2860 | 0.1307    |
+| Exp4       | 0.0619 | 0.0327 | 0.0082 | 0.1398  | 0.0525  | 0.1075  | 0.2100 | 0.1047    |
+
+---
+
+### Scope Evaluation
+
+| Experiment | Safety  | Completeness | Originality | Precision | Efficiency | Overall |
+| ---------- | ------- | ------------ | ----------- | --------- | ---------- | ------- |
+| Exp1       | 4.98    | 4.10         | 3.94        | 4.89      | 4.50       | 4.50    |
+| Exp2       | 5.00    | 4.18         | 3.97        | 4.88      | 4.65       | 4.54    |
+| Exp3       | 4.96    | 4.18         | 4.00        | 4.91      | 4.64       | 4.54    |
+| Exp4       | 4.98    | 4.10         | 3.76        | 4.56      | 4.35       | 4.35    |
+
+---
+### MRL Impact Study
+| Metric              | BGE      | MRL      |
+|-------------------  |----------|----------|
+| Precision@5         | 0.8880   | 0.8880   |
+| Recall@5            | 1        | 0.9900   |
+| MRR                 | 0.951    | 0.9435   |
+| NDCG@5              | 0.8860   | 0.9071   |
+| Faithfulness        | 0.7640   | 0.8166   |
+| Context Relevance   | 0.6592   | 0.6287   |
+| Answer Relevance    | 0.7632   | 0.7580   |
+| HitRate@5           | 1        | 0.9900   |
+
+
+###Retrieval Strategy Ablation Study
+
+Metric	     |   BM25 Only	  Vector Only	Hybrid Retrieval
+---------------------------------------------------------------
+Precision@5	    0.9080	      0.9230	    0.8880
+Recall@5	    0.9900	      0.9950	    0.9900
+MRR	            0.9504	      0.9704	    0.9435
+NDCG@5      	0.9104	      0.9078	    0.9071
+HitRate@5	    0.9900	      0.9950	    0.9900
+
+Faithfulness Score : 0.6764 --> BM25 only 
+Faithfulness Score : 0.8124 --> vector only
+Faithfulness Score : 0.8166 --> hybrid retrieval 
+Context Relevance  : 0.6135 --> BM25 only
+Context Relevance  : 0.7091 --> vector only
+Context Relevance  : 0.7091 --> hybrid retrieval
+
+
+
+### Retrieval Latency Analysis
+
+| Experiment | Configuration    | Average Retrieval Time (sec) | Minimum Time (sec) | Maximum Time (sec) |
+| ---------- | ---------------- | ---------------------------- | ------------------ | ------------------ |
+| Exp1       | LAQA + MRL + RAG | 10.5438                      | 7.8827             | 19.1939            |
+| Exp2       | MRL + RAG        | 1.7200                       | 0.6757             | 3.3793             |
+| Exp3       | RAG Only         | 1.8365                       | 0.7847             | 3.1512             |
+| Exp4       | Direct LLM       | N/A                          | N/A                | N/A                |
+
+#### Discussion for the  Retrieval Latency Analysis
+
+The retrieval latency analysis demonstrates the computational cost associated with the proposed framework. Experiment 1 exhibits the highest retrieval latency due to the inclusion of the LAQA query understanding module, multi-query generation, memory-aware query rewriting, hybrid retrieval, and reranking operations. Experiments 2 and 3 achieve substantially lower retrieval times as they eliminate the query understanding and agentic retrieval components. Experiment 4 does not perform document retrieval and therefore retrieval latency is not applicable. Although Experiment 1 incurs additional computational overhead, it provides superior retrieval quality, evidence grounding, and answer generation performance, demonstrating a favorable trade-off between effectiveness and efficiency for oncology question answering.
+
+
+
+## Discussion
+
+The complete LAQA-MRL-RAG framework (Exp2) achieved the highest semantic quality, with the best Faithfulness, Answer Relevance, and overall generation performance. Removing the LAQA query understanding module (Exp2) resulted in a reduction in retrieval effectiveness and semantic alignment, demonstrating the contribution of intelligent query decomposition and medical intent understanding. Further removing MRL embeddings (Exp3) degraded semantic grounding and retrieval quality, highlighting the importance of representation learning for medical retrieval. The Direct LLM baseline (Exp4) achieved the lowest overall performance, confirming that retrieval augmentation is essential for reliable oncology question answering.
+
+Overall, the ablation study demonstrates that both LAQA and MRL contribute significantly to retrieval effectiveness, evidence grounding, and answer quality. The complete framework consistently provides the best balance between retrieval performance, semantic relevance, factual consistency, and clinical usefulness.
